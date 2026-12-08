@@ -47,8 +47,18 @@ describe('Lampenfeld', () => {
   it('zeigt führende Nullen unterhalb von 10^-8', () => {
     const d = wordToDisplay(fromNumber(5e-10));
     expect(d.exponent).toBe(-8);
-    expect(d.digits[0]).toBe(0);
-    expect(d.digits[1]).toBe(0);
+    expect([[0, 0, 0, 5, 0], [0, 0, 0, 4, 9]]).toContainEqual(d.digits);
+  });
+  it('zeigt exakt darstellbare Summen ohne Abschneidefehler', () => {
+    const a = decimalToWord({ sign: 0, digits: [2, 0, 0, 0], exponent: 0 });
+    const b = decimalToWord({ sign: 0, digits: [3, 0, 0, 0], exponent: 1 });
+    expect(toNumber(a) + toNumber(b)).toBe(32);
+    expect(wordToDisplay(fromNumber(32)).digits).toEqual([0, 3, 2, 0, 0]);
+  });
+  it('zeigt 1/3 als 03,333 · 10^-1', () => {
+    const d = wordToDisplay(fromNumber(1 / 3));
+    expect(d.exponent).toBe(-1);
+    expect(d.digits).toEqual([0, 3, 3, 3, 3]);
   });
   it('meldet Überlauf, Null und Unendlich', () => {
     expect(wordToDisplay(fromNumber(5e9)).kind).toBe('overflow');
