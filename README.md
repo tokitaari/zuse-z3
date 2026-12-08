@@ -7,7 +7,7 @@ Eine originalgetreue Simulation der Zuse Z3 von 1941 im Browser, mit der Ein-/Au
 ## Stand
 
 - [x] Rechenkern: 22-Bit-Gleitkomma, alle neun Befehle, Taktzählung, Lochstreifen, Dezimalwandlung, Ausnahmen
-- [ ] Konsole (Tastatur, Lampenfeld, Lochstreifen-Editor), Deutsch und Englisch, mit Erklärungen
+- [x] Konsole (Tastatur, Lampenfeld, Bedienung, Lochstreifen mit Editor), Deutsch und Englisch, mit Erklärungen in zwei Stufen
 - [ ] Beispielprogramme, Anleitung, Veröffentlichung über GitHub Pages
 
 ## Die Z3 in Kürze
@@ -15,7 +15,7 @@ Eine originalgetreue Simulation der Zuse Z3 von 1941 im Browser, mit der Ein-/Au
 | | |
 | --- | --- |
 | Zahlenformat | 22 Bit: 1 Vorzeichen, 7 Bit Exponent (Zweierkomplement), 14 Bit Mantisse mit impliziter führender 1 |
-| Sonderwerte | Null (Exponent −64), Unendlich (Exponent 63), „unbestimmt" hält die Maschine an |
+| Sonderwerte | Null (Exponent −64), Unendlich (Exponent 63), „unbestimmt“ hält die Maschine an |
 | Speicher | 64 Worte |
 | Takt | ca. 5,3 Hz |
 | Befehle | `Pr z` laden, `Ps z` speichern, `Ls1` +, `Ls2` −, `Lm` ·, `Li` /, `Lw` √, `Lu` Tastatur, `Ld` Anzeige |
@@ -49,8 +49,10 @@ Wo die Quellen keine Einzelheiten nennen, trifft der Simulator diese Annahmen:
 
 - Ergebnisse werden auf 15 signifikante Bit abgeschnitten, nicht gerundet.
 - Beim Ausrichten für Addition und Subtraktion werden 2 Schutzbits mitgeführt.
-- Die Wurzel aus einer negativen Zahl gilt als „unbestimmt".
+- Die Wurzel aus einer negativen Zahl gilt als „unbestimmt“.
 - Tastatureingaben werden als d,ddd · 10^e gelesen; die Kommaverschiebung ist in den 9 Grundtakten enthalten.
+- Die Dezimalwandlung läuft in den breiteren Registern des Rechenwerks und wird erst beim Ablegen auf 15 Bit abgeschnitten.
+- Aussehen der Konsole nach dem Nachbau von 1961 (Deutsches Museum), Funktion nach dem Original von 1941.
 
 ---
 
@@ -58,7 +60,7 @@ Wo die Quellen keine Einzelheiten nennen, trifft der Simulator diese Annahmen:
 
 A faithful browser simulation of Konrad Zuse's Z3 (1941), including its input/output console. Aimed at pupils, students and anyone curious how the world's first working programmable computer operated.
 
-The core simulator (`src/core/`) implements the 22-bit floating-point format, all nine instructions, cycle counting, punched tape, decimal conversion and exception handling, following Rojas (1997). The console with German and English explanations is next.
+The core simulator (`src/core/`) implements the 22-bit floating-point format, all nine instructions, cycle counting, punched tape, decimal conversion and exception handling, following Rojas (1997). The console (keyboard, lamp display, controls, punched tape with editor) has German and English texts and explanations at two levels of depth.
 
 Run `npm install`, then `npm test`, `npm run dev` or `npm run build`.
 

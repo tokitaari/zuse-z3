@@ -14,11 +14,12 @@
  * Dezimalexponent einmal mit 10 bzw. 0,1 multipliziert. Dauer: 9 + 4·|e|
  * Takte (e = 0: 9 Takte, e = -8: 41 Takte).
  *
- * Annahme: Die Kommaverschiebung um drei Stellen (d,ddd) ist in den
- * 9 Grundtakten enthalten; sie wird als drei Divisionen durch 10 gerechnet.
+ * Annahme: Die Wandlung läuft in den breiteren Registern des Rechenwerks
+ * (bis 19 Bit) und verliert dabei praktisch nichts; abgeschnitten wird erst
+ * beim Ablegen auf 15 Bit. Die Kommaverschiebung (d,ddd) ist in den
+ * 9 Grundtakten enthalten.
  */
 
-import { div10, times10 } from './arithmetic';
 import { type Word, isInfinity, isZero, normalize, significand, MANT_BITS } from './word';
 
 export const DEC_EXP_MIN = -8;
@@ -46,13 +47,23 @@ export function decimalToWord(input: DecimalInput): Word {
     if (!Number.isInteger(d) || d < 0 || d > 9) throw new RangeError(`ungültige Ziffer ${d}`);
     n = n * 10 + d;
   }
-  if (n === 0) return normalize(sign, 0, 0);
-  let x = normalize(sign, n, 0);
+  // Wert = n · 10^(e−3), in den breiten Registern exakt gerechnet und
+  // erst beim Ablegen in R1/R2 auf 15 Bit abgeschnitten.
   const shift = exponent - 3;
-  for (let i = 0; i < Math.abs(shift); i++) {
-    x = shift > 0 ? times10(x) : div10(x);
-  }
-  return x;
+  if (shift >= 0) return normalize(sign, n * 10 ** shift, 0);
+  const num = BigInt(n) << BigInt(GUARD_BITS);
+  const q = num / 10n ** BigInt(-shift);
+  return normalizeBig(sign, q, -GUARD_BITS);
+}
+
+/** Zusätzliche Binärstellen für die exakte Dezimalwandlung. */
+const GUARD_BITS = 64;
+
+function normalizeBig(sign: 0 | 1, sig: bigint, scale: number): Word {
+  if (sig === 0n) return normalize(sign, 0, 0);
+  const len = sig.toString(2).length;
+  const drop = Math.max(0, len - 40);
+  return normalize(sign, Number(sig >> BigInt(drop)), scale + drop);
 }
 
 export interface DisplayValue {
@@ -64,40 +75,37 @@ export interface DisplayValue {
   cycles: number;
 }
 
-/** Wandelt R1 für das Lampenfeld in eine Dezimalzahl. */
+/**
+ * Wandelt R1 für das Lampenfeld in eine Dezimalzahl: Exponent k so, dass
+ * 1 ≤ |x| / 10^k < 10 (begrenzt auf -8 … +8), dann vier Nachkommastellen
+ * abgeschnitten. Gerechnet wird exakt auf dem Binärwert des Wortes.
+ */
 export function wordToDisplay(w: Word): DisplayValue {
   const blank: [number, number, number, number, number] = [0, 0, 0, 0, 0];
   if (isZero(w)) return { kind: 'zero', sign: w.sign, digits: blank, exponent: 0, cycles: 9 };
   if (isInfinity(w)) return { kind: 'infinity', sign: w.sign, digits: blank, exponent: 0, cycles: 9 };
 
-  let x = w;
-  let k = 0;
-  // Auf 1 ≤ x < 10 bringen, solange der Exponentenbereich reicht.
-  while (k < DEC_EXP_MAX && magnitudeAtLeast(x, 10)) {
-    x = div10(x);
-    k++;
-  }
-  while (k > DEC_EXP_MIN && !magnitudeAtLeast(x, 1)) {
-    x = times10(x);
-    k--;
-  }
-  // Ziffern: floor(x · 1000) als ganze Zahl d₀d₁d₂d₃d₄, Komma nach d₁.
-  const scaled = significand(x) * 1000;
-  const shift = x.exp - MANT_BITS;
-  const n = shift >= 0 ? scaled * 2 ** shift : Math.floor(scaled / 2 ** -shift);
-  if (n > 19999) {
-    return { kind: 'overflow', sign: w.sign, digits: [1, 9, 9, 9, 9], exponent: k, cycles: conversionCycles(k) };
-  }
-  const s = String(n).padStart(5, '0');
-  const digits = [...s].map(Number) as [number, number, number, number, number];
-  return { kind: 'number', sign: w.sign, digits, exponent: k, cycles: conversionCycles(k) };
-}
+  // |x| = num / den exakt als Bruch
+  const e = w.exp - MANT_BITS;
+  const num = BigInt(significand(w)) << BigInt(Math.max(e, 0));
+  const den = 1n << BigInt(Math.max(-e, 0));
 
-/** |x| ≥ c für kleine ganze Zahlen c, exakt auf dem Binärwert. */
-function magnitudeAtLeast(x: Word, c: number): boolean {
-  const shift = x.exp - MANT_BITS;
-  const sig = significand(x);
-  return shift >= 0 ? sig * 2 ** shift >= c : sig >= c * 2 ** -shift;
+  // |x| ≥ 10^q ?
+  const atLeast = (q: number) =>
+    num * 10n ** BigInt(Math.max(-q, 0)) >= den * 10n ** BigInt(Math.max(q, 0));
+  let k = 0;
+  while (k < DEC_EXP_MAX && atLeast(k + 1)) k++;
+  while (k > DEC_EXP_MIN && !atLeast(k)) k--;
+
+  // n = floor(|x| · 10^(3−k))
+  const p = 3 - k;
+  const n = p >= 0 ? (num * 10n ** BigInt(p)) / den : num / (den * 10n ** BigInt(-p));
+  const cycles = conversionCycles(k);
+  if (n > 19999n) {
+    return { kind: 'overflow', sign: w.sign, digits: [1, 9, 9, 9, 9], exponent: k, cycles };
+  }
+  const digits = [...n.toString().padStart(5, '0')].map(Number) as [number, number, number, number, number];
+  return { kind: 'number', sign: w.sign, digits, exponent: k, cycles };
 }
 
 export function formatDisplay(d: DisplayValue): string {

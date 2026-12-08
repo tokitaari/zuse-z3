@@ -35,7 +35,7 @@ export type MachineState =
   | 'ready' // bereit, nächster Befehl kann gelesen werden
   | 'waitingForInput' // Lu: wartet auf Eingabe an der Tastatur
   | 'showingOutput' // Ld: Ergebnis leuchtet, wartet auf Quittung
-  | 'halted' // Ausnahme „unbestimmt", Maschine steht
+  | 'halted' // Ausnahme „unbestimmt“, Maschine steht
   | 'finished'; // Ende des Lochstreifens erreicht
 
 export interface StepRecord {
@@ -63,7 +63,7 @@ export class Z3 {
   loop: boolean;
   cycles = 0;
   state: MachineState = 'ready';
-  /** Ausnahmelampe „unbestimmt" */
+  /** Ausnahmelampe „unbestimmt“ */
   exception: 'undefined' | 'invalidCode' | null = null;
   display: DisplayValue | null = null;
   readonly history: StepRecord[] = [];

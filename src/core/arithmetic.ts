@@ -1,15 +1,15 @@
 /**
  * Gleitkomma-Rechenwerk der Z3.
  *
- * Grundlage: Rojas (1997), Abschnitte „Addition and Subtraction",
- * „Multiplication", „Division", „Square Root" und Ausnahmebehandlung.
+ * Grundlage: Rojas (1997), Abschnitte „Addition and Subtraction“,
+ * „Multiplication“, „Division“, „Square Root“ und Ausnahmebehandlung.
  *
  * Annahmen, wo die Quelle nichts Genaues sagt (in der Spezifikation vermerkt):
  * - Ergebnisse werden auf 15 signifikante Bit abgeschnitten, nicht gerundet.
  * - Beim Ausrichten für Addition/Subtraktion führt das Rechenwerk 2 Schutzbits
  *   mit (Register Ba/Bb sind breiter als ein Speicherwort). Ab mehr als 17
  *   Stellen Unterschied wird der kleinere Summand zu Null.
- * - Die Wurzel aus einer negativen Zahl gilt als „unbestimmt".
+ * - Die Wurzel aus einer negativen Zahl gilt als „unbestimmt“.
  */
 
 import {
@@ -81,7 +81,7 @@ function addSigned(a: Word, bSign: 0 | 1, b: Word): ArithResult {
   }
   const diff = X - Y;
   if (diff === 0) return ok(zero());
-  // „Negative Differenz": |R2| > |R1|, das Rechenwerk muss das Ergebnis
+  // „Negative Differenz“: |R2| > |R1|, das Rechenwerk muss das Ergebnis
   // umkehren und braucht dafür einen zusätzlichen Takt.
   return ok(normalize(xs, diff, scale), swapped);
 }
