@@ -46,6 +46,10 @@ export class App {
   constructor(private root: HTMLElement) {
     setLang(lang());
     this.punch();
+    if (!localStorage.getItem('z3-seen')) {
+      this.helpTopic = 'firstSteps';
+      localStorage.setItem('z3-seen', '1');
+    }
     this.render();
     root.addEventListener('click', (e) => this.onClick(e));
     root.addEventListener('change', (e) => this.onChange(e));
@@ -248,10 +252,13 @@ export class App {
           <h1>${t('title')} ${this.helpBtn('overview')}</h1>
           <p class="subtitle">${t('subtitle')}</p>
         </div>
+        <div class="top-actions">
+        <button class="btn small" data-action="help" data-value="firstSteps">${t('firstSteps')}</button>
         <div class="langs" role="group" aria-label="Sprache / Language">
           ${(['de', 'en'] as Lang[])
             .map((l) => `<button data-action="lang" data-value="${l}" aria-pressed="${lang() === l}">${l.toUpperCase()}</button>`)
             .join('')}
+        </div>
         </div>
       </header>
       <div class="layout">
