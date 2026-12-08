@@ -15,12 +15,13 @@
  * Takte (e = 0: 9 Takte, e = -8: 41 Takte).
  *
  * Annahme: Die Wandlung läuft in den breiteren Registern des Rechenwerks
- * (bis 19 Bit) und verliert dabei praktisch nichts; abgeschnitten wird erst
- * beim Ablegen auf 15 Bit. Die Kommaverschiebung (d,ddd) ist in den
+ * (bis 19 Bit) und verliert dabei praktisch nichts; beim Ablegen auf 15 Bit
+ * und bei der Anzeige wird gerundet, damit eine eingetippte Zahl unverändert
+ * wieder angezeigt wird. Rojas (1997) nennt hierzu keine Einzelheiten. Die Kommaverschiebung (d,ddd) ist in den
  * 9 Grundtakten enthalten.
  */
 
-import { type Word, isInfinity, isZero, normalize, significand, MANT_BITS } from './word';
+import { type Word, isInfinity, isZero, normalize, significand, MANT_BITS, SIG_BITS } from './word';
 
 export const DEC_EXP_MIN = -8;
 export const DEC_EXP_MAX = 8;
@@ -48,22 +49,26 @@ export function decimalToWord(input: DecimalInput): Word {
     n = n * 10 + d;
   }
   // Wert = n · 10^(e−3), in den breiten Registern exakt gerechnet und
-  // erst beim Ablegen in R1/R2 auf 15 Bit abgeschnitten.
+  // beim Ablegen in R1/R2 auf 15 Bit gerundet.
   const shift = exponent - 3;
-  if (shift >= 0) return normalize(sign, n * 10 ** shift, 0);
-  const num = BigInt(n) << BigInt(GUARD_BITS);
-  const q = num / 10n ** BigInt(-shift);
-  return normalizeBig(sign, q, -GUARD_BITS);
+  if (n === 0) return normalize(sign, 0, 0);
+  if (shift >= 0) return roundToWord(sign, BigInt(n) * 10n ** BigInt(shift), 0);
+  const den = 10n ** BigInt(-shift);
+  // Doppelte Genauigkeit plus ein Bit für die Rundung
+  const q = (BigInt(n) << BigInt(GUARD_BITS)) / den;
+  return roundToWord(sign, q, -GUARD_BITS);
 }
 
-/** Zusätzliche Binärstellen für die exakte Dezimalwandlung. */
+/** Zusätzliche Binärstellen für die Dezimalwandlung. */
 const GUARD_BITS = 64;
 
-function normalizeBig(sign: 0 | 1, sig: bigint, scale: number): Word {
-  if (sig === 0n) return normalize(sign, 0, 0);
+/** Rundet sig · 2^scale auf 15 signifikante Bit (halbe Einheit aufrunden). */
+function roundToWord(sign: 0 | 1, sig: bigint, scale: number): Word {
   const len = sig.toString(2).length;
-  const drop = Math.max(0, len - 40);
-  return normalize(sign, Number(sig >> BigInt(drop)), scale + drop);
+  const drop = len - SIG_BITS;
+  if (drop <= 0) return normalize(sign, Number(sig), scale);
+  const rounded = (sig + (1n << BigInt(drop - 1))) >> BigInt(drop);
+  return normalize(sign, Number(rounded), scale + drop);
 }
 
 export interface DisplayValue {
@@ -77,8 +82,9 @@ export interface DisplayValue {
 
 /**
  * Wandelt R1 für das Lampenfeld in eine Dezimalzahl: Exponent k so, dass
- * 1 ≤ |x| / 10^k < 10 (begrenzt auf -8 … +8), dann vier Nachkommastellen
- * abgeschnitten. Gerechnet wird exakt auf dem Binärwert des Wortes.
+ * 1 ≤ |x| / 10^k < 10 (begrenzt auf -8 … +8), dann auf drei
+ * Nachkommastellen gerundet (rundet das auf 10,000, steigt der Exponent um eins;
+ * nur bei +8 zeigt die fünfte Stelle 10,000 bis 19,999). Gerechnet wird exakt auf dem Binärwert des Wortes.
  */
 export function wordToDisplay(w: Word): DisplayValue {
   const blank: [number, number, number, number, number] = [0, 0, 0, 0, 0];
@@ -97,9 +103,19 @@ export function wordToDisplay(w: Word): DisplayValue {
   while (k < DEC_EXP_MAX && atLeast(k + 1)) k++;
   while (k > DEC_EXP_MIN && !atLeast(k)) k--;
 
-  // n = floor(|x| · 10^(3−k))
-  const p = 3 - k;
-  const n = p >= 0 ? (num * 10n ** BigInt(p)) / den : num / (den * 10n ** BigInt(-p));
+  // n = round(|x| · 10^(3−k)): letzte angezeigte Stelle gerundet
+  const scaled = (kk: number) => {
+    const p = 3 - kk;
+    const top = p >= 0 ? num * 10n ** BigInt(p) : num;
+    const bottom = p >= 0 ? den : den * 10n ** BigInt(-p);
+    return (2n * top + bottom) / (2n * bottom);
+  };
+  let n = scaled(k);
+  // 9,9996 rundet auf 10,000: eine Zehnerpotenz höher, wenn der Bereich reicht
+  if (n >= 10000n && k < DEC_EXP_MAX) {
+    k++;
+    n = scaled(k);
+  }
   const cycles = conversionCycles(k);
   if (n > 19999n) {
     return { kind: 'overflow', sign: w.sign, digits: [1, 9, 9, 9, 9], exponent: k, cycles };

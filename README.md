@@ -58,11 +58,11 @@ toNumber(z3.memory[2]); // 7, nach 5 Takten
 
 Wo die Quellen keine Einzelheiten nennen, trifft der Simulator diese Annahmen:
 
-- Ergebnisse werden auf 15 signifikante Bit abgeschnitten, nicht gerundet.
+- Ergebnisse der Rechenbefehle werden auf 15 signifikante Bit abgeschnitten, nicht gerundet.
 - Beim Ausrichten für Addition und Subtraktion werden 2 Schutzbits mitgeführt.
 - Die Wurzel aus einer negativen Zahl gilt als „unbestimmt“.
 - Tastatureingaben werden als d,ddd · 10^e gelesen; die Kommaverschiebung ist in den 9 Grundtakten enthalten.
-- Die Dezimalwandlung läuft in den breiteren Registern des Rechenwerks und wird erst beim Ablegen auf 15 Bit abgeschnitten.
+- Die Dezimalwandlung läuft in den breiteren Registern des Rechenwerks; beim Ablegen auf 15 Bit und bei der Anzeige wird gerundet, sodass eine eingetippte Zahl unverändert wieder angezeigt wird.
 - Aussehen der Konsole nach dem Nachbau von 1961 (Deutsches Museum), Funktion nach dem Original von 1941.
 
 ---
