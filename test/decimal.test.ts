@@ -60,6 +60,20 @@ describe('Lampenfeld', () => {
     expect(d.exponent).toBe(-1);
     expect(d.digits).toEqual([0, 3, 3, 3, 3]);
   });
+  it('zeigt jede eingetippte Zahl unverändert wieder an (Lu → Ld)', () => {
+    for (const e of [-8, -3, 0, 4, 8]) {
+      for (let n = 1000; n <= 9999; n++) {
+        const digits = [...String(n)].map(Number) as [number, number, number, number];
+        const d = wordToDisplay(decimalToWord({ sign: 0, digits, exponent: e }));
+        expect(d.exponent).toBe(e);
+        expect(d.digits.join('')).toBe('0' + n);
+      }
+    }
+  });
+  it('π = 3,141 bleibt 3,141', () => {
+    const d = wordToDisplay(decimalToWord({ sign: 0, digits: [3, 1, 4, 1], exponent: 0 }));
+    expect(formatDisplay(d)).toBe('+03,141 · 10^+0');
+  });
   it('meldet Überlauf, Null und Unendlich', () => {
     expect(wordToDisplay(fromNumber(5e9)).kind).toBe('overflow');
     expect(wordToDisplay(ZERO).kind).toBe('zero');

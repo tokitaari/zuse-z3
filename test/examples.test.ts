@@ -52,6 +52,11 @@ describe('Beispielprogramme', () => {
     expect(z.display!.digits.slice(0, 4)).toEqual([0, 1, 2, 5]);
   });
 
+  it('Kreisfläche: r = 1, π = 3,141 → 3,141', () => {
+    const z = runExample('circle', [num([1, 0, 0, 0]), num([3, 1, 4, 1])]);
+    expect(formatDisplay(z.display!)).toBe('+03,141 · 10^+0');
+  });
+
   it('Quadratwurzel: √2', () => {
     const z = runExample('sqrt', [num([2, 0, 0, 0])]);
     expect(formatDisplay(z.display!)).toBe('+01,414 · 10^+0');
