@@ -31,7 +31,7 @@ Beim ersten Besuch öffnet sich die Anleitung **Erste Schritte** (3 + 4 wie 1941
 | Takt | ca. 5,3 Hz |
 | Befehle | `Pr z` laden, `Ps z` speichern, `Ls1` +, `Ls2` −, `Lm` ·, `Li` /, `Lw` √, `Lu` Tastatur, `Ld` Anzeige |
 
-Quelle: Raúl Rojas, *Konrad Zuse's Legacy: The Architecture of the Z1 and Z3*, IEEE Annals of the History of Computing 19(2), 1997.
+Quelle: Raúl Rojas, [*Konrad Zuse's Legacy: The Architecture of the Z1 and Z3*](https://www.inf.fu-berlin.de/inst/ag-ki/rojas_home/documents/1996/Konrad_Zuses_Legacy.pdf), IEEE Annals of the History of Computing 19(2), 1997.
 
 ## Entwicklung
 
@@ -71,7 +71,7 @@ Wo die Quellen keine Einzelheiten nennen, trifft der Simulator diese Annahmen:
 
 A faithful browser simulation of Konrad Zuse's Z3 (1941), including its input/output console. Aimed at pupils, students and anyone curious how the world's first working programmable computer operated.
 
-The core simulator (`src/core/`) implements the 22-bit floating-point format, all nine instructions, cycle counting, punched tape, decimal conversion and exception handling, following Rojas (1997). The console (keyboard, lamp display, controls, punched tape with editor) has German and English texts and explanations at two levels of depth.
+The core simulator (`src/core/`) implements the 22-bit floating-point format, all nine instructions, cycle counting, punched tape, decimal conversion and exception handling, following [Rojas (1997)](https://www.inf.fu-berlin.de/inst/ag-ki/rojas_home/documents/1996/Konrad_Zuses_Legacy.pdf). The console (keyboard, lamp display, controls, punched tape with editor) has German and English texts and explanations at two levels of depth.
 
 **Try it:** https://tokitaari.github.io/zuse-z3/ — the guide *First steps* opens on your first visit.
 
