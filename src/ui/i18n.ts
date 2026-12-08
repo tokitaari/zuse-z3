@@ -56,6 +56,7 @@ export const UI = {
   parseError: { de: 'Fehler im Programm', en: 'Program error' },
   emptyCell: { de: 'leer', en: 'empty' },
   examples: { de: 'Beispiele', en: 'Examples' },
+  firstSteps: { de: 'Erste Schritte', en: 'First steps' },
 } satisfies Record<string, Pair>;
 
 export type UiKey = keyof typeof UI;
@@ -68,6 +69,17 @@ export interface Topic {
 
 /** Erklärtexte, aufrufbar über die ?-Knöpfe. HTML ist erlaubt (eigene Inhalte). */
 export const TOPICS: Record<string, Topic> = {
+  firstSteps: {
+    title: { de: 'Erste Schritte: 3 + 4 wie 1941', en: 'First steps: 3 + 4 like in 1941' },
+    short: {
+      de: '<ol><li>Rechts unter <b>Beispiele</b> ist „Addition: a + b“ gewählt. Der Lochstreifen daneben enthält vier Befehle: <code>Lu Lu Ls1 Ld</code>.</li><li>Drück <b>Start</b>. Die Z3 liest <code>Lu</code> und wartet: Die Tastatur leuchtet gelb auf.</li><li>Tippe <b>3 0 0 0</b> (eine Taste je Spalte), Exponent <b>0</b>, dann <b>Eingabe</b>. Das bedeutet 3,000.</li><li>Beim zweiten <code>Lu</code> tippst du <b>4 0 0 0</b> und <b>Eingabe</b>.</li><li>Die Z3 addiert und zeigt bei <code>Ld</code> das Ergebnis im Lampenfeld: 07,000 · 10⁰ = 7. Drück <b>Weiter</b>.</li></ol><p>Unten siehst du, wie viele Takte das gedauert hat und wie lange die echte Z3 gebraucht hätte. Jeder <b>?</b>-Knopf erklärt ein Teil der Maschine.</p>',
+      en: '<ol><li>On the right under <b>Examples</b>, "Addition: a + b" is selected. The punched tape next to it holds four instructions: <code>Lu Lu Ls1 Ld</code>.</li><li>Press <b>Start</b>. The Z3 reads <code>Lu</code> and waits: the keyboard is highlighted in yellow.</li><li>Type <b>3 0 0 0</b> (one key per column), exponent <b>0</b>, then <b>Enter</b>. That means 3.000.</li><li>At the second <code>Lu</code> type <b>4 0 0 0</b> and <b>Enter</b>.</li><li>The Z3 adds and, at <code>Ld</code>, shows the result on the lamps: 07.000 · 10⁰ = 7. Press <b>Continue</b>.</li></ol><p>Below you see how many cycles this took and how long the real Z3 would have needed. Every <b>?</b> button explains a part of the machine.</p>',
+    },
+    deep: {
+      de: '<p>Danach lohnt sich: <b>Einzelschritt</b> statt Start, um jeden Befehl einzeln zu sehen, und <b>Innenleben zeigen</b>, um R1, R2 und den Speicher zu beobachten. Das Beispiel „Polynom“ zeigt, wie man mit nur zwei Registern und dem Speicher größere Formeln rechnet; „Ausnahme: 0 / 0“ zeigt die Ausnahmelampen.</p><p>Eigene Programme schreibst du in das Feld <b>Programm</b>, ein Befehl pro Zeile, Kommentare nach <code>;</code>. <b>Streifen stanzen</b> übernimmt sie auf den Lochstreifen.</p>',
+      en: '<p>Next, try <b>Single step</b> instead of Start to see each instruction on its own, and <b>Show internals</b> to watch R1, R2 and memory. The "Polynomial" example shows how to compute larger formulas with just two registers and memory; "Exception: 0 / 0" shows the exception lamps.</p><p>Write your own programs in the <b>Program</b> box, one instruction per line, comments after <code>;</code>. <b>Punch tape</b> transfers them to the tape.</p>',
+    },
+  },
   overview: {
     title: { de: 'Was ist die Z3?', en: 'What is the Z3?' },
     short: {
@@ -75,8 +87,8 @@ export const TOPICS: Record<string, Topic> = {
       en: '<p>Konrad Zuse built the Z3 in his Berlin flat and presented it on 12 May 1941. It computed with about 2,000 telephone relays that clicked audibly on every calculation. It read its program from punched movie film; numbers were typed in at this console.</p><p>The original was destroyed in a bombing raid in 1943. What you see here is a replica that computes exactly like the original.</p>',
     },
     deep: {
-      de: '<p>Die Z3 hat die Bausteine heutiger Rechner: ein Rechenwerk (ca. 600 Relais), einen Speicher (64 Worte, ca. 1400 Relais), ein Leitwerk, das Befehle vom Lochstreifen liest, und Ein-/Ausgabe. Sie rechnet binär und in Gleitkomma, was erst Jahrzehnte später Standard wurde.</p><p>Es fehlt ihr ein bedingter Sprung. Ein Programm läuft daher immer gleich ab; Schleifen entstehen, indem man den Filmstreifen zu einem Ring klebt. Raúl Rojas zeigte 1998, dass die Z3 mit Tricks trotzdem im Prinzip Turing-vollständig ist.</p><p>Diese Simulation folgt R. Rojas: <em>Konrad Zuse\'s Legacy: The Architecture of the Z1 and Z3</em>, IEEE Annals of the History of Computing 19(2), 1997. Das Aussehen der Konsole orientiert sich am Nachbau von 1961 im Deutschen Museum; die Funktion folgt dem Original von 1941.</p>',
-      en: '<p>The Z3 has the building blocks of today\'s computers: an arithmetic unit (about 600 relays), memory (64 words, about 1,400 relays), a control unit reading instructions from punched tape, and input/output. It computes in binary floating point, which became standard only decades later.</p><p>It lacks a conditional branch, so a program always runs the same way; loops are made by gluing the film strip into a ring. In 1998 Raúl Rojas showed that, with tricks, the Z3 is in principle Turing complete.</p><p>This simulation follows R. Rojas: <em>Konrad Zuse\'s Legacy: The Architecture of the Z1 and Z3</em>, IEEE Annals of the History of Computing 19(2), 1997. The console looks like the 1961 replica in the Deutsches Museum; its function follows the 1941 original.</p>',
+      de: '<p>Die Z3 hat die Bausteine heutiger Rechner: ein Rechenwerk (ca. 600 Relais), einen Speicher (64 Worte, ca. 1400 Relais), ein Leitwerk, das Befehle vom Lochstreifen liest, und Ein-/Ausgabe. Sie rechnet binär und in Gleitkomma, was erst Jahrzehnte später Standard wurde.</p><p>Es fehlt ihr ein bedingter Sprung. Ein Programm läuft daher immer gleich ab; Schleifen entstehen, indem man den Filmstreifen zu einem Ring klebt. Raúl Rojas zeigte 1998, dass die Z3 mit Tricks trotzdem im Prinzip Turing-vollständig ist.</p><p>Diese Simulation folgt R. Rojas: <a href="https://www.inf.fu-berlin.de/inst/ag-ki/rojas_home/documents/1996/Konrad_Zuses_Legacy.pdf" target="_blank" rel="noopener"><em>Konrad Zuse\'s Legacy: The Architecture of the Z1 and Z3</em></a>, IEEE Annals of the History of Computing 19(2), 1997. Das Aussehen der Konsole orientiert sich am Nachbau von 1961 im Deutschen Museum; die Funktion folgt dem Original von 1941.</p>',
+      en: '<p>The Z3 has the building blocks of today\'s computers: an arithmetic unit (about 600 relays), memory (64 words, about 1,400 relays), a control unit reading instructions from punched tape, and input/output. It computes in binary floating point, which became standard only decades later.</p><p>It lacks a conditional branch, so a program always runs the same way; loops are made by gluing the film strip into a ring. In 1998 Raúl Rojas showed that, with tricks, the Z3 is in principle Turing complete.</p><p>This simulation follows R. Rojas: <a href="https://www.inf.fu-berlin.de/inst/ag-ki/rojas_home/documents/1996/Konrad_Zuses_Legacy.pdf" target="_blank" rel="noopener"><em>Konrad Zuse\'s Legacy: The Architecture of the Z1 and Z3</em></a>, IEEE Annals of the History of Computing 19(2), 1997. The console looks like the 1961 replica in the Deutsches Museum; its function follows the 1941 original.</p>',
     },
   },
   keyboard: {

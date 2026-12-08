@@ -149,3 +149,7 @@ h1 .help { background: transparent; color: var(--paper); border-color: var(--pap
 }
 .help-panel table { border-collapse: collapse; margin: 8px 0; }
 .help-panel td, .help-panel th { border-bottom: 1px solid #ccc; padding: 3px 10px 3px 0; text-align: left; }
+
+.top-actions { display: flex; gap: 12px; align-items: center; }
+.help-panel ol { padding-left: 1.2em; }
+.help-panel li { margin-bottom: 6px; }

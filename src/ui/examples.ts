@@ -47,6 +47,25 @@ export const EXAMPLES: Example[] = [
       'Lu      ; x\nPs 1    ; x → Zelle/cell 1\nLu      ; a\nPr 1    ; x\nLm      ; a·x\nLu      ; b\nLs1     ; a·x + b\nPr 1    ; x\nLm      ; (a·x + b)·x\nLu      ; c\nLs1     ; … + c\nLd\n',
   },
   {
+    id: 'pythagoras',
+    title: { de: 'Pythagoras: √(a² + b²)', en: 'Pythagoras: √(a² + b²)' },
+    hint: {
+      de: 'Länge der Hypotenuse. a und b werden je zweimal gebraucht und deshalb zwischengespeichert. Eingabe: a, b (z. B. 3 und 4 ergibt 5).',
+      en: 'Length of the hypotenuse. a and b are needed twice each, so they are stored. Input: a, b (e.g. 3 and 4 gives 5).',
+    },
+    source:
+      'Lu      ; a\nPs 1\nLu      ; b\nPs 2\nPr 1\nPr 1\nLm      ; a²\nPs 3\nPr 2\nPr 2\nLm      ; b²\nPr 3\nLs1     ; a² + b²\nLw      ; √\nLd\n',
+  },
+  {
+    id: 'circle',
+    title: { de: 'Kreisfläche: π · r²', en: 'Circle area: π · r²' },
+    hint: {
+      de: 'Die Z3 kennt keine Konstanten auf dem Streifen; π tippst du als 3,142 ein. Eingabe: r, dann π.',
+      en: 'The Z3 has no constants on the tape; type π as 3.142. Input: r, then π.',
+    },
+    source: 'Lu      ; r\nPs 1\nPr 1\nPr 1\nLm      ; r²\nLu      ; π ≈ 3,142\nLm      ; π · r²\nLd\n',
+  },
+  {
     id: 'exception',
     title: { de: 'Ausnahme: 0 / 0', en: 'Exception: 0 / 0' },
     hint: {
